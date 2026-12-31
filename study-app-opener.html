@@ -1,0 +1,710 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Study App Opener</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f2f2f7;
+        --card: #ffffff;
+        --text: #1c1c1e;
+        --muted: #6e6e73;
+        --line: #e3e3e8;
+        --secondary-bg: #ececf1;
+        --accent: #2f6fed;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #161618;
+          --card: #232326;
+          --text: #f5f5f7;
+          --muted: #a1a1a6;
+          --line: #38383c;
+          --secondary-bg: #2e2e32;
+          --accent: #6ea8ff;
+        }
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        -webkit-font-smoothing: antialiased;
+        padding: 24px 18px max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px), 28px);
+        min-height: 100dvh;
+        display: flex;
+        justify-content: center;
+      }
+      main { width: 100%; max-width: 520px; }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 24px;
+        padding: 28px 22px 22px;
+        text-align: center;
+        margin-top: 4vh;
+      }
+      .tile {
+        width: 76px; height: 76px;
+        border-radius: 20px;
+        margin: 0 auto 16px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 34px; font-weight: 800; color: #fff;
+        letter-spacing: -0.02em;
+      }
+      h1 { font-size: 28px; line-height: 1.15; margin: 0 0 8px; letter-spacing: -0.02em; }
+      .sub { color: var(--muted); font-size: 16px; line-height: 1.45; margin: 0 0 22px; }
+      a.big, a.secondary, a.app-row {
+        display: flex; align-items: center; justify-content: center; gap: 10px;
+        text-decoration: none; font-weight: 700;
+        -webkit-tap-highlight-color: transparent;
+      }
+      a.big {
+        min-height: 104px; padding: 24px 20px;
+        font-size: 26px; color: #fff; border-radius: 20px;
+        background: var(--app-color, var(--accent));
+      }
+      a.big:active { filter: brightness(0.92); }
+      a.safari {
+        display: flex; align-items: center; justify-content: center; gap: 10px;
+        min-height: 68px; padding: 16px 20px; margin-top: 14px;
+        font-size: 20px; font-weight: 700; text-decoration: none;
+        color: var(--accent); background: var(--secondary-bg);
+        border: 2px solid var(--accent); border-radius: 18px;
+        -webkit-tap-highlight-color: transparent;
+      }
+      a.safari:active { filter: brightness(0.95); }
+      .fallback { margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--line); }
+      .fallback p { color: var(--muted); font-size: 15px; line-height: 1.45; margin: 0 0 14px; }
+      a.secondary {
+        min-height: 54px; padding: 13px 18px; margin-top: 10px;
+        font-size: 17px; color: var(--text); background: var(--secondary-bg);
+        border-radius: 16px;
+      }
+      a.secondary:active { filter: brightness(0.95); }
+      .all-apps { margin-top: 18px; }
+      .all-apps a {
+        display: inline-flex; align-items: center; min-height: 44px; padding: 8px 14px;
+        color: var(--accent); font-size: 16px; font-weight: 600; text-decoration: none;
+      }
+      /* List mode */
+      .list { display: grid; gap: 12px; margin-top: 6px; text-align: left; }
+      a.app-row {
+        justify-content: flex-start; min-height: 68px; padding: 12px 16px;
+        background: var(--secondary-bg); color: var(--text); font-size: 18px;
+        border-radius: 16px;
+      }
+      a.app-row:active { filter: brightness(0.95); }
+      .app-row .mini {
+        width: 44px; height: 44px; flex: 0 0 44px; border-radius: 12px;
+        display: flex; align-items: center; justify-content: center;
+        color: #fff; font-weight: 800; font-size: 19px;
+      }
+      .app-row .meta { display: block; font-size: 14px; font-weight: 500; color: var(--muted); margin-top: 2px; }
+      .app-row .chev { margin-left: auto; color: var(--muted); font-size: 22px; font-weight: 400; }
+      details {
+        margin-top: 20px; text-align: left; color: var(--muted); font-size: 14px; line-height: 1.6;
+      }
+      summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; color: var(--accent); }
+      code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px;
+        background: var(--secondary-bg); padding: 2px 6px; border-radius: 6px; color: var(--text);
+        word-break: break-all;
+      }
+      .note { margin-top: 16px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+      .note[hidden] { display: none; }
+      /* iPad diagnostic test */
+      .diag-intro { text-align: left; }
+      .diag-list { display: grid; gap: 12px; margin-top: 6px; text-align: left; }
+      .diag-list form { margin: 0; }
+      a.diag-btn, button.diag-btn {
+        display: flex; align-items: flex-start; gap: 14px; width: 100%;
+        min-height: 76px; padding: 16px; text-align: left;
+        font: inherit; font-size: 18px; font-weight: 700;
+        color: var(--text); background: var(--secondary-bg);
+        border: 1px solid var(--line); border-radius: 16px;
+        text-decoration: none; cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+      a.diag-btn:active, button.diag-btn:active { filter: brightness(0.95); }
+      .diag-num {
+        flex: 0 0 36px; width: 36px; height: 36px; border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        background: var(--accent); color: #fff; font-size: 17px; font-weight: 800;
+      }
+      .diag-body { min-width: 0; }
+      .diag-dest {
+        display: block; margin-top: 5px; font-size: 13px; font-weight: 500;
+        color: var(--muted); line-height: 1.45; word-break: break-all;
+      }
+      .diag-dest code { font-size: 12.5px; }
+      .env {
+        margin-top: 20px; padding: 14px 16px; text-align: left;
+        background: var(--secondary-bg); border-radius: 16px;
+        font-size: 13px; line-height: 1.6; color: var(--muted);
+        word-break: break-all;
+      }
+      .env strong { color: var(--text); }
+      .env ul { margin: 8px 0 0; padding-left: 18px; }
+      .env li { margin: 4px 0; }
+      /* Tether iPad diagnostic: big plain anchors only, styled like
+         the web page's "Open app" button. No script-driven opening. */
+      .tether-test-list { display: grid; gap: 14px; margin-top: 6px; text-align: left; }
+      a.tether-test-btn {
+        display: flex; align-items: center; gap: 14px; width: 100%;
+        min-height: 96px; padding: 18px; text-align: left;
+        font-size: 20px; font-weight: 800; line-height: 1.25;
+        color: #fff; background: #f97316; border-radius: 20px;
+        text-decoration: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      a.tether-test-btn:active { filter: brightness(0.92); }
+      .tether-num {
+        flex: 0 0 42px; width: 42px; height: 42px; border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        background: #fff; color: #c2410c; font-size: 20px; font-weight: 800;
+      }
+      .tether-body { min-width: 0; }
+      .tether-dest {
+        display: block; margin-top: 6px; font-size: 13px; font-weight: 600;
+        line-height: 1.45; word-break: break-all; color: #fff;
+      }
+      .tether-dest code {
+        background: rgba(255, 255, 255, 0.22); color: #fff; font-size: 12.5px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section class="card" id="card"></section>
+      <noscript>
+        <section class="card">
+          <h1>Open a study app</h1>
+          <p class="sub">Tap an app:</p>
+          <div class="list">
+            <a class="app-row" href="https://duolingo.com/home" target="_blank" rel="noopener">Duolingo</a>
+            <a class="app-row" href="https://www.churchofjesuschrist.org/study/?lang=eng" target="_blank" rel="noopener">Gospel Library</a>
+            <a class="app-row" href="https://seven.app/" target="_blank" rel="noopener">Seven</a>
+            <a class="app-row" href="https://tetherscripture.com/friend?id=3c9c614b-8057-47c0-8372-9eb8cb892c14" target="_blank" rel="noopener">Tether</a>
+          </div>
+        </section>
+      </noscript>
+      <p class="note" id="embed-note" hidden>
+        You're viewing this inside another app. On iPad, if the app
+        doesn't open on its own, tap Open in Safari — landing there
+        opens it directly.
+      </p>
+    </main>
+
+    <script>
+      (function () {
+        "use strict";
+
+        // Landing on ?app=<name> (or #app=<name>) opens the app
+        // immediately, no tap and no delay: renderApp programmatically
+        // clicks the universal-link anchor the moment the page loads.
+        // On iPad that "Open on the web" route is the one that actually
+        // hands off to Gospel Library, Duolingo, and Tether, so the
+        // auto-open and the huge button both use it exactly (same href,
+        // same target). The custom scheme is only a secondary fallback.
+        // Seven's universal link is seven.app; on iPad it may land on
+        // the website instead of the app — a known fallback.
+        var APPS = {
+          duolingo: {
+            name: "Duolingo",
+            letter: "D",
+            color: "#58cc02",
+            letterColor: "#ffffff",
+            scheme: "duolingo://",
+            universal: "https://duolingo.com/home",
+            store: "https://apps.apple.com/us/app/duolingo-learn-languages/id570060128?platform=ipad",
+            meta: "Spanish · Math · Chess"
+          },
+          gospel: {
+            name: "Gospel Library",
+            letter: "G",
+            color: "#0a2a4a",
+            letterColor: "#d9b45b",
+            // Library home, not a chapter: /study/ is within the
+            // /study/* paths Gospel Library's AASA claims, so the tap
+            // hands off to the app at its library, not 1 Nephi 1.
+            scheme: "gospellibrary://content?lang=eng",
+            universal: "https://www.churchofjesuschrist.org/study/?lang=eng",
+            store: "https://apps.apple.com/us/app/gospel-library/id598329798?platform=mac",
+            meta: "Scriptures & study"
+          },
+          seven: {
+            name: "Seven",
+            letter: "7",
+            color: "#0a84ff",
+            letterColor: "#ffffff",
+            // Universal link is seven.app. On iPad this has been
+            // observed landing on the website rather than the app;
+            // that website landing is the known fallback.
+            scheme: "seven://",
+            universal: "https://seven.app/",
+            store: "https://apps.apple.com/us/app/seven-7-minute-workout/id650276551",
+            meta: "7 Minute Workout"
+          },
+          tether: {
+            name: "Tether",
+            letter: "T",
+            color: "#f97316",
+            letterColor: "#ffffff",
+            scheme: "tether://",
+            universal: "https://tetherscripture.com/friend?id=3c9c614b-8057-47c0-8372-9eb8cb892c14",
+            store: "https://apps.apple.com/us/app/tether-book-of-mormon/id6761638007",
+            meta: "Book of Mormon reading"
+          }
+        };
+
+        var ALIASES = {
+          "gospel-library": "gospel",
+          "gospellibrary": "gospel",
+          "gospel_library": "gospel",
+          "7": "seven",
+          "seven-minute": "seven",
+          "duo": "duolingo"
+        };
+
+        function normalizeApp(raw) {
+          if (!raw) return null;
+          raw = String(raw).trim().toLowerCase();
+          if (ALIASES[raw]) raw = ALIASES[raw];
+          return APPS[raw] ? raw : null;
+        }
+
+        function appFromHash() {
+          // The shared-link gateway drops the query string before this
+          // page loads, so ?app=tether arrives as no app at all and the
+          // list shows. The hash survives that hop, so #app=tether is
+          // the primary form; a bare #tether works too.
+          var hash = window.location.hash || "";
+          if (hash.length < 2) return null;
+          var body = hash.slice(1).replace(/^\//, "");
+          try { body = decodeURIComponent(body); } catch (e) { /* keep raw */ }
+          var match = body.match(/(?:^|[?&#])app=([^&#]+)/i);
+          return normalizeApp(match ? match[1] : body);
+        }
+
+        function requestedApp() {
+          var fromHash = appFromHash();
+          if (fromHash) return fromHash;
+          var raw = null;
+          try {
+            raw = new URLSearchParams(window.location.search).get("app");
+          } catch (e) { /* older browser: hash already checked */ }
+          return normalizeApp(raw);
+        }
+
+        function tetherDiagnosticRequested() {
+          // #tether-test opens the Tether-only iPad diagnostic: seven
+          // big plain anchors (no script-opened windows, no auto-click, no
+          // popup) mimicking the tetherscripture.com "Open app"
+          // button plus the shortcuts://run-shortcut?name=Tether
+          // bridge, to find which route opens the installed Tether
+          // app instead of its App Store listing.
+          var hash = (window.location.hash || "").slice(1).replace(/^\//, "").toLowerCase();
+          if (hash === "tether-test" || hash === "test-tether" ||
+              hash === "tether-diagnostic" || hash === "tether-diagnostics") return true;
+          try {
+            var params = new URLSearchParams(window.location.search);
+            return params.has("tether-test") || params.get("page") === "tether-test";
+          } catch (e) { return false; }
+        }
+
+        function diagnosticRequested() {
+          // #test (also #diagnostic / ?test) opens the iPad link
+          // diagnostic: one labeled button per link mechanism, so a
+          // tap-test inside the Muse iPad app shows which route the
+          // webview actually honors.
+          var hash = (window.location.hash || "").slice(1).replace(/^\//, "").toLowerCase();
+          if (hash === "test" || hash === "diagnostic" || hash === "diagnostics") return true;
+          try {
+            var params = new URLSearchParams(window.location.search);
+            return params.has("test") || params.get("page") === "test";
+          } catch (e) { return false; }
+        }
+
+        var card = document.getElementById("card");
+        var embedded = false;
+        try { embedded = window.top !== window.self; } catch (e) { embedded = true; }
+        if (embedded) document.getElementById("embed-note").hidden = false;
+
+        function el(tag, className, text) {
+          var node = document.createElement(tag);
+          if (className) node.className = className;
+          if (text != null) node.textContent = text;
+          return node;
+        }
+
+        function renderList() {
+          document.title = "Study App Opener";
+          card.style.removeProperty("--app-color");
+          card.textContent = "";
+
+          card.appendChild(el("h1", null, "Open a study app"));
+          card.appendChild(el("p", "sub",
+            "Tap an app and it opens right away."));
+
+          var list = el("div", "list");
+          Object.keys(APPS).forEach(function (key) {
+            var app = APPS[key];
+            var row = el("a", "app-row");
+            row.href = "#app=" + key;
+            var mini = el("span", "mini", app.letter);
+            mini.style.background = app.color;
+            mini.style.color = app.letterColor || "#fff";
+            row.appendChild(mini);
+            var label = el("span", null, app.name);
+            label.appendChild(el("span", "meta", app.meta));
+            row.appendChild(label);
+            row.appendChild(el("span", "chev", "›"));
+            list.appendChild(row);
+          });
+          card.appendChild(list);
+
+          var testWrap = el("div", "all-apps");
+          var testLink = el("a", null, "iPad link test");
+          testLink.href = "#test";
+          testWrap.appendChild(testLink);
+          var tetherTestLink = el("a", null, "Tether iPad link test");
+          tetherTestLink.href = "#tether-test";
+          testWrap.appendChild(tetherTestLink);
+          card.appendChild(testWrap);
+
+          var details = el("details");
+          var summary = el("summary", null, "Link format for the hub");
+          details.appendChild(summary);
+          var p = el("p", null, "Point each iPad button at this page with an app name attached, for example ");
+          p.appendChild(el("code", null, "?app=duolingo"));
+          p.appendChild(document.createTextNode(
+            " (the hash form #app=duolingo works too). Valid names: duolingo, gospel, seven, tether."));
+          details.appendChild(p);
+          card.appendChild(details);
+        }
+
+        function renderDiagnostic() {
+          document.title = "iPad Link Test";
+          card.style.removeProperty("--app-color");
+          card.textContent = "";
+
+          var openerUrl = "https://ravedamsea.github.io/study-app-opener/?app=duolingo";
+
+          card.appendChild(el("h1", null, "iPad link test"));
+          var intro = el("p", "sub diag-intro",
+            "Tap one button at a time inside the Muse iPad app, note what happens " +
+            "(app opens, Safari opens, page changes in here, or nothing), then come " +
+            "back and try the next. The number you tapped plus what happened is the report.");
+          card.appendChild(intro);
+
+          var tetherWrap = el("div", "all-apps");
+          tetherWrap.style.marginTop = "0";
+          tetherWrap.style.marginBottom = "14px";
+          var tetherLink = el("a", null, "Tether-only iPad link test ›");
+          tetherLink.href = "#tether-test";
+          tetherWrap.appendChild(tetherLink);
+          card.appendChild(tetherWrap);
+
+          var list = el("div", "diag-list");
+          var n = 0;
+
+          function diagBody(label, destText) {
+            n += 1;
+            var num = el("span", "diag-num", String(n));
+            var body = el("span", "diag-body", label);
+            var dest = el("span", "diag-dest");
+            dest.appendChild(el("code", null, destText));
+            body.appendChild(dest);
+            return [num, body];
+          }
+          function addAnchor(label, href, destText, target) {
+            var a = el("a", "diag-btn");
+            a.href = href;
+            if (target) { a.target = target; a.rel = "noopener"; }
+            diagBody(label, destText).forEach(function (node) { a.appendChild(node); });
+            list.appendChild(a);
+          }
+
+          // 1: plain https link to the opener, same frame, no target.
+          addAnchor("Plain https opener link", openerUrl, openerUrl);
+          // 2: same opener link with target="_blank".
+          addAnchor("Opener link, target=_blank", openerUrl, openerUrl + "  (target=_blank)", "_blank");
+          // 3: script-driven window.open to the opener.
+          var winBtn = el("button", "diag-btn");
+          winBtn.type = "button";
+          diagBody("window.open opener", 'window.open("' + openerUrl + '", "_blank")')
+            .forEach(function (node) { winBtn.appendChild(node); });
+          winBtn.addEventListener("click", function () {
+            window.open(openerUrl, "_blank");
+          });
+          list.appendChild(winBtn);
+          // 4: form submit with target="_blank" to the opener.
+          var form = el("form");
+          form.action = "https://ravedamsea.github.io/study-app-opener/";
+          form.method = "get";
+          form.target = "_blank";
+          var hidden = el("input");
+          hidden.type = "hidden";
+          hidden.name = "app";
+          hidden.value = "duolingo";
+          form.appendChild(hidden);
+          var formBtn = el("button", "diag-btn");
+          formBtn.type = "submit";
+          diagBody("Form submit, target=_blank", 'form GET ' + openerUrl + "  (target=_blank)")
+            .forEach(function (node) { formBtn.appendChild(node); });
+          form.appendChild(formBtn);
+          list.appendChild(form);
+          // 5: direct universal link, no opener in between.
+          addAnchor("Direct universal link (Duolingo)", APPS.duolingo.universal, APPS.duolingo.universal);
+          // 6: direct custom scheme.
+          addAnchor("Direct custom scheme (Tether)", APPS.tether.scheme, APPS.tether.scheme);
+          // 7: Shortcuts scheme — opens the Shortcuts app if schemes dispatch at all.
+          addAnchor("Shortcuts scheme", "shortcuts://", "shortcuts://");
+          // 8: Edge breakout — microsoft-edge-https scheme reopens the
+          // Tether opener page in Microsoft Edge, where landing should
+          // auto-open Tether if Edge dispatches the universal link.
+          var edgeUrl = "microsoft-edge-https://ravedamsea.github.io/study-app-opener/?app=tether";
+          addAnchor("Open in Edge — Tether opener", edgeUrl, edgeUrl);
+
+          card.appendChild(list);
+
+          // Edge-default behavior note: what changes (and what doesn't)
+          // if Edge is the iPad's default browser.
+          var edgeNote = el("div", "env");
+          edgeNote.appendChild(el("strong", null, "If Edge is the default browser:"));
+          var edgePoints = el("ul");
+          [
+            "Universal-link apps still win over the default browser when tapped outside a browser — the app opens, not Edge.",
+            "Inside Edge, universal-link and custom-scheme taps should dispatch to the app if Edge intercepts them.",
+            "A Home Screen web clip would open in Edge, not Safari.",
+            "The Muse webview constraint is unchanged — links tapped inside Muse still start in its in-app browser."
+          ].forEach(function (point) {
+            edgePoints.appendChild(el("li", null, point));
+          });
+          edgeNote.appendChild(edgePoints);
+          card.appendChild(edgeNote);
+
+          // Environment readout, so a result can be tied to the exact
+          // context it was tapped in.
+          var standalone = false;
+          try {
+            standalone = !!window.navigator.standalone ||
+              window.matchMedia("(display-mode: standalone)").matches;
+          } catch (e) { /* readout only */ }
+          var env = el("div", "env");
+          env.appendChild(el("strong", null, "This page right now: "));
+          env.appendChild(document.createTextNode(
+            (embedded ? "inside another app's webview" : "top-level browser window") +
+            " · standalone: " + (standalone ? "yes" : "no") +
+            " · " + (window.navigator.userAgent || "unknown user agent")));
+          card.appendChild(env);
+
+          var all = el("div", "all-apps");
+          var allLink = el("a", null, "All study apps");
+          allLink.href = "#all";
+          all.appendChild(allLink);
+          card.appendChild(all);
+        }
+
+        function renderTetherDiagnostic() {
+          document.title = "Tether iPad Link Test";
+          card.style.removeProperty("--app-color");
+          card.textContent = "";
+
+          var profileUrl = APPS.tether.universal;
+
+          var tile = el("div", "tile", APPS.tether.letter);
+          tile.style.background = APPS.tether.color;
+          tile.style.color = APPS.tether.letterColor || "#fff";
+          tile.setAttribute("aria-hidden", "true");
+          card.appendChild(tile);
+
+          card.appendChild(el("h1", null, "Tether iPad link test"));
+          card.appendChild(el("p", "sub diag-intro",
+            "Duolingo, Gospel Library, and Seven open fine from their web pages on iPad, " +
+            "but Tether keeps landing on its App Store listing even though the app is " +
+            "installed. Buttons 1–5 copy the tetherscripture.com “Open app” button. " +
+            "Buttons 6–7 test the Shortcuts bridge: your home-screen Tether icon proves " +
+            "the shortcut itself opens Tether, and these links run that same shortcut " +
+            "by name — so if one works from in here, the hub can jump Space → Shortcuts " +
+            "→ Tether in one tap, no website or App Store in between. Plain links only, " +
+            "nothing opens on its own and there are no popups. Tap one at a time inside " +
+            "the Muse iPad app, note what happens (Tether app opens, Shortcuts opens, " +
+            "App Store, website, or nothing), then come back and try the next. " +
+            "The number you tapped plus what happened is the report."));
+
+          var list = el("div", "tether-test-list");
+          var n = 0;
+
+          // Plain anchors only: no click handlers, no script-opened windows,
+          // no auto-click. Same-tab buttons get no target attribute
+          // at all; _blank buttons get exactly target="_blank".
+          function addTetherAnchor(label, href, destText, target) {
+            n += 1;
+            var a = el("a", "tether-test-btn");
+            a.href = href;
+            if (target) { a.target = target; a.rel = "noopener"; }
+            a.appendChild(el("span", "tether-num", String(n)));
+            var body = el("span", "tether-body", label);
+            var dest = el("span", "tether-dest");
+            dest.appendChild(el("code", null, destText));
+            body.appendChild(dest);
+            a.appendChild(body);
+            list.appendChild(a);
+          }
+
+          // 1: custom scheme, same tab.
+          addTetherAnchor("Open Tether — app link, same tab",
+            APPS.tether.scheme, APPS.tether.scheme + "  (same tab)");
+          // 2: custom scheme, new tab.
+          addTetherAnchor("Open Tether — app link, new tab",
+            APPS.tether.scheme, APPS.tether.scheme + "  (target=_blank)", "_blank");
+          // 3: profile universal link, new tab — the route that works
+          // for Duolingo / Gospel Library / Seven, but sends Tether
+          // to the App Store.
+          addTetherAnchor("Open Tether — profile link, new tab",
+            profileUrl, profileUrl + "  (target=_blank)", "_blank");
+          // 4: profile universal link, same tab.
+          addTetherAnchor("Open Tether — profile link, same tab",
+            profileUrl, profileUrl + "  (same tab)");
+          // 5: Tether home page, new tab — lands on the website,
+          // whose own “Open app” button can be tapped from there.
+          addTetherAnchor("Open Tether — home page, new tab",
+            "https://tetherscripture.com/",
+            "https://tetherscripture.com/  (target=_blank)", "_blank");
+          // 6: Shortcuts bridge, same tab — runs the home-screen
+          // "Tether" shortcut by name. If the webview dispatches the
+          // shortcuts:// scheme, Shortcuts runs it and Tether opens:
+          // Space -> Shortcuts -> Tether, skipping the website and
+          // App Store entirely. The shortcut's name must be exactly
+          // "Tether" for the name= parameter to find it.
+          var shortcutUrl = "shortcuts://run-shortcut?name=Tether";
+          addTetherAnchor("Run “Tether” shortcut — same tab",
+            shortcutUrl, shortcutUrl + "  (same tab)");
+          // 7: Shortcuts bridge, new tab — same link with
+          // target=_blank, in case the webview only dispatches
+          // schemes on _blank navigations.
+          addTetherAnchor("Run “Tether” shortcut — new tab",
+            shortcutUrl, shortcutUrl + "  (target=_blank)", "_blank");
+
+          card.appendChild(list);
+
+          var standalone = false;
+          try {
+            standalone = !!window.navigator.standalone ||
+              window.matchMedia("(display-mode: standalone)").matches;
+          } catch (e) { /* readout only */ }
+          var env = el("div", "env");
+          env.appendChild(el("strong", null, "This page right now: "));
+          env.appendChild(document.createTextNode(
+            (embedded ? "inside another app's webview" : "top-level browser window") +
+            " · standalone: " + (standalone ? "yes" : "no") +
+            " · " + (window.navigator.userAgent || "unknown user agent")));
+          card.appendChild(env);
+
+          var all = el("div", "all-apps");
+          var allLink = el("a", null, "All study apps");
+          allLink.href = "#all";
+          all.appendChild(allLink);
+          var testLink = el("a", null, "iPad link test");
+          testLink.href = "#test";
+          all.appendChild(testLink);
+          card.appendChild(all);
+        }
+
+        function renderApp(key) {
+          var app = APPS[key];
+          document.title = "Open " + app.name;
+          card.style.setProperty("--app-color", app.color);
+          card.textContent = "";
+
+          var tile = el("div", "tile", app.letter);
+          tile.style.background = app.color;
+          tile.style.color = app.letterColor || "#fff";
+          tile.setAttribute("aria-hidden", "true");
+          card.appendChild(tile);
+
+          card.appendChild(el("h1", null, "Open " + app.name));
+          card.appendChild(el("p", "sub",
+            "Opening " + app.name + "… if nothing happens, tap the button."));
+
+          // The huge button IS the universal link — the same href and
+          // target as the old "Open on the web" button, which is the
+          // route that actually opens the app on iPad. It's on screen
+          // before the auto-open below fires, so if the automatic
+          // click is blocked, one tap on this does the same thing.
+          var big = el("a", "big", "Open " + app.name);
+          big.href = app.universal;
+          big.target = "_blank";
+          big.rel = "noopener";
+          card.appendChild(big);
+
+          // Safari breakout: inside Muse's in-app browser the
+          // scheme/universal-link handoff may not fire (Seven/Gospel
+          // land on the website, Tether on the App Store). This plain
+          // anchor reopens this same opener page in real Safari,
+          // where landing auto-opens the installed app.
+          if (app.scheme) {
+            var safari = el("a", "safari", "Open in Safari");
+            safari.href = "x-safari-https://ravedamsea.github.io/study-app-opener/?app=" + key;
+            card.appendChild(safari);
+          }
+
+          if (app.scheme || app.store) {
+            var fallback = el("div", "fallback");
+            fallback.appendChild(el("p", null,
+              "Still here? Tap the big Open button above, try Open in Safari, or use the app-link / App Store routes below."));
+            if (app.scheme) {
+              // Custom scheme demoted to secondary: on iPad it wasn't
+              // the route that opened these apps.
+              var scheme = el("a", "secondary", "Open via app link");
+              scheme.href = app.scheme;
+              fallback.appendChild(scheme);
+            }
+            if (app.store) {
+              var store = el("a", "secondary", "View in the App Store");
+              store.href = app.store;
+              fallback.appendChild(store);
+            }
+            card.appendChild(fallback);
+          }
+
+          var all = el("div", "all-apps");
+          var allLink = el("a", null, "All study apps");
+          allLink.href = "#all";
+          all.appendChild(allLink);
+          var testLink = el("a", null, "iPad link test");
+          testLink.href = "#test";
+          all.appendChild(testLink);
+          card.appendChild(all);
+
+          // Auto-open, immediately, no delay and no tap:
+          // programmatically click the universal-link anchor — the
+          // exact href/target of the "Open on the web" button that
+          // opens Gospel Library, Duolingo, and Tether on iPad.
+          // (Seven's seven.app link may land on its website instead;
+          // the big button, Safari breakout, and app link remain.)
+          big.click();
+        }
+
+        function route() {
+          if (tetherDiagnosticRequested()) { renderTetherDiagnostic(); return; }
+          if (diagnosticRequested()) { renderDiagnostic(); return; }
+          var key = requestedApp();
+          if (key) renderApp(key); else renderList();
+        }
+
+        // Hub links land here with #app=<name>; if the page is already
+        // open when another hub link is tapped, only the hash changes.
+        window.addEventListener("hashchange", route);
+        route();
+      })();
+    </script>
+  </body>
+</html>
